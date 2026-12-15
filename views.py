@@ -1,6 +1,4 @@
-import hmac
-import json
-import secrets
+import hmac, uuid, json, secrets
 from datetime import datetime
 from functools import wraps
 
@@ -25,6 +23,14 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from extensions import db
 from models import ChatConversation, ChatMessage, Ingredient, Menu, User
+
+from vercel.blob import sync as blob
+from werkzeug.utils import secure_filename
+
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif"}
+
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 bp =  Blueprint('bp',__name__)
@@ -492,6 +498,7 @@ def menus():
     )
 
 
+
 @bp.route("/admin/menus", methods=["GET", "POST"])
 def admin_menus():
     form_data = {
@@ -523,7 +530,13 @@ def admin_menus():
             price = 0
             errors.append("Enter a whole-dollar price.")
 
-        if form_data["image"] and not form_data["image"].startswith(("http://", "https://")):
+        image_file = request.files.get("image_file")
+        has_uploaded_file = image_file and image_file.filename != ""
+
+        if has_uploaded_file:
+            if not allowed_file(image_file.filename):
+                errors.append("Image must be PNG, JPG, WEBP, or GIF.")
+        elif form_data["image"] and not form_data["image"].startswith(("http://", "https://")):
             errors.append("Image URL must start with http:// or https://.")
 
         if errors:
@@ -534,11 +547,33 @@ def admin_menus():
                 errors=errors,
             ), 400
 
+        # Upload file to Vercel Blob if provided
+        image_url = form_data["image"] or None
+        if has_uploaded_file:
+            safe_name = secure_filename(image_file.filename)
+            unique_path = f"menus/{uuid.uuid4().hex}-{safe_name}"
+            try:
+                result = blob.put_blob(
+                    unique_path,
+                    image_file.read(),
+                    access="public",
+                    content_type=image_file.mimetype,
+                )
+                image_url = result.url
+            except Exception as e:
+                errors.append(f"Image upload failed: {str(e)}")
+                return render_template(
+                    "admin_menu.html",
+                    menus=Menu.query.order_by(Menu.id.desc()).all(),
+                    form_data=form_data,
+                    errors=errors,
+                ), 500
+
         menu = Menu(
             name=form_data["name"],
             desc=form_data["description"] or None,
             price=price,
-            image=form_data["image"] or None,
+            image=image_url,
         )
         menu.ingredients.extend(
             Ingredient(name=name.strip())
