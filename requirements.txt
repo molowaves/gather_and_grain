@@ -26,18 +26,9 @@ Flask-SQLAlchemy==3.1.1
 frozenlist==1.8.0
 google-api-core==2.44.0
 google-auth==2.62.0
-google-cloud-aiplatform==2.8.0
-google-cloud-bigquery==3.47.0
-google-cloud-core==2.8.0
-google-cloud-resource-manager==1.19.0
-google-cloud-storage==3.17.1
-google-cloud-vectorsearch==0.11.5
-google-crc32c==1.9.0
 google-genai==2.33.0
-google-resumable-media==2.11.0
 googleapis-common-protos==1.76.0
 groq==1.7.0
-grpc-google-iam-v1==0.14.6
 grpcio==1.85.1
 grpcio-status==1.85.1
 gunicorn==27.0.1
@@ -57,7 +48,6 @@ jsonpointer==3.4
 langchain==1.4.7
 langchain-core==1.8.4
 langchain-google-genai==4.4.2
-langchain-google-vertexai==3.2.5
 langchain-groq==1.2.1
 langchain-protocol==0.0.22
 langchain-text-splitters==0.3.11
