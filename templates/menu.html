@@ -1,0 +1,93 @@
+{% extends 'base.html' %} {% block title %}Our menu | Gather & Grain{% endblock
+%} {% block content %}
+<main class="menu-page">
+  <section class="menu-hero" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> Made to be shared</p>
+      <h1 id="page-title">Food worth<br /><em>gathering for.</em></h1>
+      <p class="hero-description">
+        Thoughtful plates, familiar favorites, and a reason to linger. Find a
+        new favorite, then pull up a chair.
+      </p>
+    </div>
+  </section>
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %}
+  <div class="notice-stack page-shell" aria-live="polite">
+    {% for category, message in messages %}
+    <p class="notice notice-{{ category }}">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %} {% endwith %}
+
+  <section class="menu-section page-shell" aria-labelledby="menu-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow section-eyebrow">From our kitchen</p>
+        <h2 id="menu-heading">The menu</h2>
+      </div>
+      <p class="menu-count">
+        <span>{{ pagination.total }}</span> {{ 'dish' if pagination.total == 1 else
+        'dishes' }} to love
+      </p>
+    </div>
+
+    {% if menus %}
+    <div class="menu-grid">
+      {% for item in menus %}
+      <article class="menu-card">
+        {% if item.image %}
+        <div class="dish-image">
+          <img src="{{ item.image }}" alt="{{ item.name }}" loading="lazy" />
+          <span class="dish-number">{{ '%02d'|format((pagination.page - 1) * pagination.per_page + loop.index) }}</span>
+        </div>
+        {% else %}
+        <div class="dish-image dish-image-placeholder">
+          <span class="dish-number">{{ '%02d'|format((pagination.page - 1) * pagination.per_page + loop.index) }}</span>
+          <span class="plate-mark" aria-hidden="true">G&amp;G</span>
+        </div>
+        {% endif %}
+        <div class="dish-content">
+          <div class="dish-title-row">
+            <h3>{{ item.name }}</h3>
+            <span class="dish-price">${{ item.price }}</span>
+          </div>
+          {% if item.desc %}
+          <p class="dish-description">{{ item.desc }}</p>
+          {% endif %} {% if item.ingredients %}
+          <p class="dish-ingredients">
+            {% for ingredient in item.ingredients %} {{ ingredient.name }}{% if
+            not loop.last %}<span aria-hidden="true"> · </span>{% endif %} {%
+            endfor %}
+          </p>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% if pagination.pages > 1 %}
+    <nav class="menu-pagination" aria-label="Menu pages">
+      {% if pagination.has_prev %}
+      <a class="pagination-link" href="{{ url_for('bp.menus', page=pagination.prev_num) }}">Previous</a>
+      {% else %}
+      <span class="pagination-link pagination-link-disabled" aria-disabled="true">Previous</span>
+      {% endif %}
+      <span class="pagination-status" aria-current="page">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+      {% if pagination.has_next %}
+      <a class="pagination-link" href="{{ url_for('bp.menus', page=pagination.next_num) }}">Next</a>
+      {% else %}
+      <span class="pagination-link pagination-link-disabled" aria-disabled="true">Next</span>
+      {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-icon" aria-hidden="true">G</span>
+      <h3>Your table is ready.</h3>
+      <p>Our kitchen is putting the finishing touches on something delicious. Check back soon.</p>
+    </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

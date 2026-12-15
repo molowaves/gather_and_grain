@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/styles.css') }}"
+    />
+    <meta name="theme-color" content="#f7f5ef" />
+    <meta
+      name="description"
+      content="Gather & Grain — seasonal cooking, thoughtfully shared."
+    />
+    <title>{% block title %}Gather &amp; Grain{% endblock %}</title>
+  </head>
+  <body>
+    {% include 'nav.html' %} {% block content %}{% endblock %}
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="footer-brand">
+          <a
+            class="brand footer-brand-link"
+            href="{{ url_for('bp.index') }}"
+            aria-label="Gather and Grain home"
+          >
+            <span class="brand-symbol" aria-hidden="true">G</span>
+            <span class="brand-copy">
+              <span class="brand-wordmark"
+                >Gather <span>&amp;</span> Grain</span
+              >
+              <span class="brand-caption">Seasonal kitchen · Shared table</span>
+            </span>
+          </a>
+          <p>Good food, warm welcomes, and a reason to linger.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <p class="footer-heading">Explore</p>
+          <a href="{{ url_for('bp.index') }}">Our story</a>
+          <a href="{{ url_for('bp.menus') }}">Menu</a>
+          <a href="{{ url_for('bp.chats') }}">Chat</a>
+        </nav>
+        <div class="footer-contact">
+          <p class="footer-heading">Come gather</p>
+          <p>Seasonal plates, thoughtfully served.</p>
+          {% if not logged_in_user %}
+          <a class="footer-action" href="{{ url_for('bp.register') }}"
+            >Join the table <span aria-hidden="true">↗</span></a
+          >
+          {% endif %}
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Molowaves Technologies. +2348053755096</p>
+        <p>
+          Made with care <span aria-hidden="true">·</span> Served with warmth
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

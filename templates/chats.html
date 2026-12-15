@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+{% block title %}Your chats | Gather &amp; Grain{% endblock %}
+{% block content %}
+<main class="page-shell chat-page">
+  <header class="chat-heading">
+    <div>
+      <p class="eyebrow section-eyebrow">A seat at your table</p>
+      <h1>How can we help?</h1>
+    </div>
+    <p class="chat-heading-note">
+      <span class="chat-heading-mark" aria-hidden="true">G</span>
+      Welcome back, {{ logged_in_user.username }}. Your conversations are private.
+    </p>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="notice-stack" aria-live="polite">
+      {% for category, message in messages %}
+      <p class="notice notice-{{ category }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="chat-layout">
+    <aside class="chat-sidebar" aria-label="Conversation history">
+      <div class="chat-sidebar-heading">
+        <div>
+          <p class="chat-sidebar-kicker">Your space</p>
+          <h2>History</h2>
+        </div>
+        <span class="chat-history-count">{{ conversations|length }}</span>
+      </div>
+      <form method="post" action="{{ url_for('bp.new_chat') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+        <button class="button chat-new-button" type="submit">
+          <span class="chat-new-icon" aria-hidden="true">+</span> New conversation
+        </button>
+      </form>
+      <nav class="chat-history" aria-label="Saved conversations">
+        {% for saved_conversation in conversations %}
+        <a
+          class="chat-history-link{% if saved_conversation.id == conversation.id %} chat-history-link-active{% endif %}"
+          href="{{ url_for('bp.chats', conversation_id=saved_conversation.id) }}"
+          {% if saved_conversation.id == conversation.id %}aria-current="page"{% endif %}
+        >{{ saved_conversation.title }}</a>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <section class="chat-panel" aria-label="Conversation">
+      <header class="chat-panel-heading">
+        <span class="chat-panel-mark" aria-hidden="true">G</span>
+        <div class="chat-panel-title">
+          <p class="chat-panel-kicker">Gather &amp; Grain · Concierge</p>
+          <h2>{{ conversation.title }}</h2>
+        </div>
+        <span class="chat-ready"><span aria-hidden="true"></span> Here to help</span>
+      </header>
+
+      <div class="chat-transcript" aria-live="polite">
+        {% if conversation.messages %}
+          {% for message in conversation.messages %}
+          <article class="chat-message chat-message-{{ message.role }}">
+            <span class="chat-avatar" aria-hidden="true">{{ "Y" if message.role == "user" else "G" }}</span>
+            <div class="chat-message-body">
+              <p class="chat-message-role">{{ "You" if message.role == "user" else "Gather & Grain" }}</p>
+              <p class="chat-message-content">{{ message.content }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        {% else %}
+        <div class="chat-empty">
+          <span class="chat-empty-mark" aria-hidden="true">G&amp;G</span>
+          <p class="chat-empty-kicker">Your host is here</p>
+          <h2>What would you like to know?</h2>
+          <p>Ask about the menu, ingredients, or something you’re planning.</p>
+          <div class="chat-suggestions" aria-label="Suggested questions">
+            <button type="button" data-suggestion="What’s on the menu?">Explore the menu</button>
+            <button type="button" data-suggestion="Tell me about the ingredients in a dish.">Ask about ingredients</button>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <p class="chat-error" id="chat-error" role="alert" hidden></p>
+      <form class="chat-compose" id="chat-compose-form" method="post" action="{{ url_for('bp.chats') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="conversation_id" value="{{ conversation.id }}" />
+        <div class="chat-compose-box">
+          <label class="visually-hidden" for="chat-message">Your message</label>
+          <textarea id="chat-message" name="message" rows="1" maxlength="8000" required placeholder="Write to your host..."></textarea>
+          <button class="chat-send-button" type="submit" aria-label="Send message">
+            <span aria-hidden="true">↑</span>
+          </button>
+        </div>
+        <p class="chat-compose-hint">Press Enter to send · Shift + Enter for a new line</p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<script>
+  const form = document.querySelector("#chat-compose-form");
+  const textarea = document.querySelector("#chat-message");
+  const submitButton = form.querySelector('button[type="submit"]');
+  const transcript = document.querySelector(".chat-transcript");
+  const errorMessage = document.querySelector("#chat-error");
+
+  function scrollTranscriptToBottom() {
+    transcript.scrollTop = transcript.scrollHeight;
+  }
+
+  function resizeComposer() {
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+  }
+
+  function appendMessage(role, label, content) {
+    const article = document.createElement("article");
+    article.className = `chat-message chat-message-${role}`;
+    const avatar = document.createElement("span");
+    avatar.className = "chat-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = role === "user" ? "Y" : "G";
+    const body = document.createElement("div");
+    body.className = "chat-message-body";
+    const roleLabel = document.createElement("p");
+    roleLabel.className = "chat-message-role";
+    roleLabel.textContent = label;
+    const messageContent = document.createElement("p");
+    messageContent.className = "chat-message-content";
+    messageContent.textContent = content;
+    body.append(roleLabel, messageContent);
+    article.append(avatar, body);
+    transcript.append(article);
+    scrollTranscriptToBottom();
+    return { article, messageContent };
+  }
+
+  function handleStreamFrame(frame, assistantMessage, state) {
+    let eventName = "message";
+    const dataLines = [];
+
+    for (const line of frame.split(/\r?\n/)) {
+      if (line.startsWith("event:")) eventName = line.slice(6).trim();
+      if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
+    }
+
+    if (eventName === "start") return;
+    if (eventName === "done") {
+      state.completed = true;
+      return;
+    }
+
+    const payload = JSON.parse(dataLines.join("\n") || "{}");
+    if (eventName === "error") throw new Error(payload.error || "The response failed.");
+    if (!payload.token) return;
+
+    if (!state.hasToken) {
+      assistantMessage.textContent = "";
+      state.hasToken = true;
+    }
+    assistantMessage.textContent += payload.token;
+    scrollTranscriptToBottom();
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = textarea.value.trim();
+    if (!message || submitButton.disabled) return;
+
+    const emptyState = transcript.querySelector(".chat-empty");
+    if (emptyState) emptyState.remove();
+
+    appendMessage("user", "You", message);
+    const assistant = appendMessage("assistant", "Gather & Grain", "Thinking…");
+    assistant.article.classList.add("chat-message-streaming");
+    errorMessage.hidden = true;
+    errorMessage.textContent = "";
+    textarea.value = "";
+    resizeComposer();
+    textarea.disabled = true;
+    submitButton.disabled = true;
+
+    const formData = new FormData(form);
+    formData.set("message", message);
+    const state = { completed: false, hasToken: false };
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let messageSaved = false;
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: formData,
+        headers: { Accept: "text/event-stream" },
+      });
+      if (!response.ok) {
+        const errorPayload = await response.json().catch(() => null);
+        const errorText = errorPayload && errorPayload.error;
+        throw new Error(errorText || `The request failed (${response.status}).`);
+      }
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.startsWith("text/event-stream")) {
+        throw new Error("The server did not start a response stream.");
+      }
+      messageSaved = true;
+      if (!response.body) throw new Error("Streaming is unavailable in this browser.");
+
+      const reader = response.body.getReader();
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        let boundary = buffer.match(/\r?\n\r?\n/);
+        while (boundary) {
+          handleStreamFrame(
+            buffer.slice(0, boundary.index),
+            assistant.messageContent,
+            state
+          );
+          buffer = buffer.slice(boundary.index + boundary[0].length);
+          boundary = buffer.match(/\r?\n\r?\n/);
+        }
+      }
+
+      buffer += decoder.decode();
+      if (buffer.trim()) handleStreamFrame(buffer, assistant.messageContent, state);
+      if (!state.completed) throw new Error("The stream ended before the response was saved.");
+
+      assistant.article.classList.remove("chat-message-streaming");
+      const activeConversation = document.querySelector(".chat-history-link-active");
+      if (activeConversation && activeConversation.textContent.trim() === "New conversation") {
+        activeConversation.textContent = message.replace(/\s+/g, " ").slice(0, 120);
+      }
+    } catch (error) {
+      assistant.article.classList.remove("chat-message-streaming");
+      if (!state.hasToken) assistant.article.remove();
+      errorMessage.textContent = messageSaved
+        ? `${error.message} Your message was saved; you can try again.`
+        : error.message;
+      errorMessage.hidden = false;
+      textarea.value = message;
+      resizeComposer();
+    } finally {
+      textarea.disabled = false;
+      submitButton.disabled = false;
+      textarea.focus();
+    }
+  });
+
+  textarea.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  document.querySelectorAll("[data-suggestion]").forEach((button) => {
+    button.addEventListener("click", () => {
+      textarea.value = button.dataset.suggestion;
+      resizeComposer();
+      textarea.focus();
+    });
+  });
+
+  textarea.addEventListener("input", resizeComposer);
+
+  scrollTranscriptToBottom();
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Create account | Gather &amp; Grain{% endblock %}
+{% block content %}
+<main class="page-shell auth-page">
+  <section class="auth-panel">
+    <p class="eyebrow section-eyebrow">A seat at the table</p>
+    <h1>Create your account</h1>
+    {% if errors %}
+    <div class="form-errors" role="alert">
+      <p>Please check the details below:</p>
+      <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    <form class="auth-form" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+      <label class="form-field">
+        <span>Username</span>
+        <input name="username" type="text" maxlength="100" value="{{ form_data.username }}" autocomplete="username" required />
+      </label>
+      <label class="form-field">
+        <span>Email</span>
+        <input name="email" type="email" maxlength="100" value="{{ form_data.email }}" autocomplete="email" required />
+      </label>
+      <label class="form-field">
+        <span>Phone</span>
+        <input name="phone" type="tel" maxlength="15" value="{{ form_data.phone }}" autocomplete="tel" required />
+      </label>
+      <label class="form-field">
+        <span>Password</span>
+        <input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
+      </label>
+      <label class="form-field">
+        <span>Confirm password</span>
+        <input name="confirm_password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
+      </label>
+      <button class="button button-primary" type="submit">Create account</button>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('bp.login') }}">Log in</a></p>
+  </section>
+</main>
+{% endblock %}

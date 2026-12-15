@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Gather &amp; Grain | Good food, good company{% endblock %}
+{% block content %}
+<main class="home-page">
+  <section class="home-hero">
+    <div class="home-copy">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> Seasonal kitchen · Neighborhood table</p>
+      <h1>Come for the food.<br /><em>Stay for the feeling.</em></h1>
+      <p class="hero-description">
+        At Gather &amp; Grain, good food is only the beginning. Settle in for
+        thoughtful plates, warm welcomes, and one more story.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="{{ url_for('bp.menus') }}">
+          Explore the menu <span aria-hidden="true">→</span>
+        </a>
+        <a class="button button-outline" href="#our-story">Our story</a>
+      </div>
+    </div>
+    <div class="hero-ornament" aria-hidden="true"><span>G&amp;G</span></div>
+  </section>
+  <section class="home-note" id="our-story">
+    <div class="home-note-inner page-shell">
+      <p class="eyebrow section-eyebrow">The Gather &amp; Grain feeling</p>
+      <p class="home-note-copy">A little warmth, a lot of flavor.<br /><em>There’s always room at our table.</em></p>
+      <a class="text-link" href="{{ url_for('bp.menus') }}">Find your new favorite <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</main>
+{% endblock %}

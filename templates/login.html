@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Log in | Gather &amp; Grain{% endblock %}
+{% block content %}
+<main class="page-shell auth-page">
+  <section class="auth-panel">
+    <p class="eyebrow section-eyebrow">Welcome back</p>
+    <h1>Log in to your account</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="notice-stack" aria-live="polite">
+        {% for category, message in messages %}
+        <p class="notice notice-{{ category }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    <form class="auth-form" method="post">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+      <label class="form-field">
+        <span>Username, email, or phone</span>
+        <input name="identifier" type="text" value="{{ identifier }}" autocomplete="username" required />
+      </label>
+      <label class="form-field">
+        <span>Password</span>
+        <input name="password" type="password" autocomplete="current-password" required />
+      </label>
+      <button class="button button-primary" type="submit">Log in</button>
+    </form>
+    <p class="auth-switch">New here? <a href="{{ url_for('bp.register') }}">Create an account</a></p>
+  </section>
+</main>
+{% endblock %}

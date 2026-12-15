@@ -1,0 +1,25 @@
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('bp.index') }}" aria-label="Gather and Grain home">
+      <span class="brand-symbol" aria-hidden="true">G</span>
+      <span class="brand-copy">
+        <span class="brand-wordmark">Gather <span>&amp;</span> Grain</span>
+        <span class="brand-caption">Seasonal kitchen · Shared table</span>
+      </span>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link" href="{{ url_for('bp.index') }}">Our story</a>
+      <a class="nav-link{% if request.endpoint == 'bp.menus' %} nav-link-active{% endif %}" href="{{ url_for('bp.menus') }}">Menu</a>
+      <a class="nav-link nav-chat-link{% if request.endpoint == 'bp.chats' %} nav-link-active{% endif %}" href="{{ url_for('bp.chats') }}">Chat</a>
+      {% if logged_in_user %}
+      <form class="nav-session-form" method="post" action="{{ url_for('bp.logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+        <button class="nav-reserve nav-session-button" type="submit">Sign out</button>
+      </form>
+      {% else %}
+      <a class="nav-link" href="{{ url_for('bp.login') }}">Log in</a>
+      <a class="nav-reserve" href="{{ url_for('bp.register') }}">Create account <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
