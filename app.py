@@ -16,3 +16,5 @@ def create_app(config='config.py'):
     migrate = Migrate(app, db)
     app.register_blueprint(bp)
     return app
+
+app = create_app()
