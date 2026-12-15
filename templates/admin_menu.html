@@ -148,6 +148,7 @@ endblock %} {% block content %}
       class="menu-form"
       method="post"
       action="{{ url_for('bp.admin_menus') }}"
+      enctype=multipart/form-data
     >
       <label class="form-field">
         <span>Dish name <span class="required-mark">*</span></span>
