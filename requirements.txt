@@ -125,6 +125,10 @@ typing_extensions==4.16.0
 urllib3==2.8.0
 uuid_utils==0.18.0
 validators==0.36.0
+vercel-blob==0.6.4
+vercel-headers==0.8.0
+vercel-internal-core==0.3.3
+vercel-oidc==0.13.0
 wcwidth==0.9.4
 websockets==17.3
 Werkzeug==3.1.9
