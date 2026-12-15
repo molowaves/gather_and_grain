@@ -543,7 +543,7 @@ def admin_menus():
 
         image_file = request.files.get("image_file")
         has_uploaded_file = image_file and image_file.filename != ""
-
+      
         if has_uploaded_file:
             if not allowed_file(image_file.filename):
                 errors.append("Image must be PNG, JPG, WEBP, or GIF.")

@@ -148,6 +148,7 @@ endblock %} {% block content %}
       class="menu-form"
       method="post"
       action="{{ url_for('bp.admin_menus') }}"
+      enctype="multipart/form-data"
     >
       <label class="form-field">
         <span>Dish name <span class="required-mark">*</span></span>
@@ -181,7 +182,7 @@ endblock %} {% block content %}
         <label class="form-field">
           <span>Image URL <span class="optional-mark">Optional</span></span>
           <!-- <input name="image" type="url" value="{{ form_data.image }}" placeholder="https://…" /> -->
-          <input type="file" name="image" />
+          <input type="file" name="image_file" />
         </label>
       </div>
       <label class="form-field">
