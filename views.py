@@ -67,6 +67,16 @@ def load_current_user():
             abort(400, description="Invalid or missing CSRF token.")
 
 
+def admin_login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if g.current_user is None or not g.current_user.is_admin:
+            flash("Admin access required.", "error")
+            return redirect(url_for("bp.login"))
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
 @bp.app_context_processor
 def inject_template_auth():
     return {
@@ -500,6 +510,7 @@ def menus():
 
 
 @bp.route("/admin/menus", methods=["GET", "POST"])
+@login_required
 def admin_menus():
     form_data = {
         "name": "",
@@ -536,8 +547,8 @@ def admin_menus():
         if has_uploaded_file:
             if not allowed_file(image_file.filename):
                 errors.append("Image must be PNG, JPG, WEBP, or GIF.")
-        elif form_data["image"] and not form_data["image"].startswith(("http://", "https://")):
-            errors.append("Image URL must start with http:// or https://.")
+        # elif form_data["image"] and not form_data["image"].startswith(("http://", "https://")):
+        #     errors.append("Image URL must start with http:// or https://.")
 
         if errors:
             return render_template(
@@ -571,7 +582,7 @@ def admin_menus():
 
         menu = Menu(
             name=form_data["name"],
-            desc=form_data["description"] or None,
+            description=form_data["description"] or None,
             price=price,
             image=image_url,
         )

@@ -1,30 +1,32 @@
-{% extends 'base.html' %}
-{% block title %}Menu management | Gather & Grain{% endblock %}
-{% block content %}
+{% extends 'base.html' %} {% block title %}Menu management | Gather & Grain{%
+endblock %} {% block content %}
 <main class="page-shell admin-page">
   <section class="admin-heading">
     <div>
       <p class="eyebrow section-eyebrow">Gather &amp; Grain · Admin</p>
       <h1>Menu management</h1>
-      <p class="admin-intro">Keep your seasonal selection fresh and ready for the table.</p>
+      <p class="admin-intro">
+        Keep your seasonal selection fresh and ready for the table.
+      </p>
     </div>
     <div class="admin-actions">
-      <a class="button button-quiet" href="{{ url_for('bp.menus') }}">View public menu <span aria-hidden="true">↗</span></a>
+      <a class="button button-quiet" href="{{ url_for('bp.menus') }}"
+        >View public menu <span aria-hidden="true">↗</span></a
+      >
       <button class="button button-primary" type="button" data-open-menu>
         <span class="button-plus" aria-hidden="true">+</span> Add a dish
       </button>
     </div>
   </section>
 
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <div class="notice-stack" aria-live="polite">
-        {% for category, message in messages %}
-          <p class="notice notice-{{ category }}">{{ message }}</p>
-        {% endfor %}
-      </div>
-    {% endif %}
-  {% endwith %}
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %}
+  <div class="notice-stack" aria-live="polite">
+    {% for category, message in messages %}
+    <p class="notice notice-{{ category }}">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %} {% endwith %}
 
   <section class="admin-summary" aria-label="Menu summary">
     <div class="summary-card">
@@ -34,7 +36,9 @@
     </div>
     <div class="summary-card summary-card-note">
       <span class="summary-label">A little reminder</span>
-      <span class="summary-message">Seasonal menus are best when they tell a story.</span>
+      <span class="summary-message"
+        >Seasonal menus are best when they tell a story.</span
+      >
       <span class="summary-caption">Keep it fresh. Keep it yours.</span>
     </div>
   </section>
@@ -47,110 +51,167 @@
       </div>
     </div>
     {% if menus %}
-      <div class="admin-table-wrap">
-        <table class="admin-menu-table">
-          <thead>
-            <tr>
-              <th scope="col">Dish</th>
-              <th scope="col">Ingredients</th>
-              <th scope="col">Price</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for item in menus %}
-              <tr>
-                <td>
-                  <div class="admin-dish">
-                    {% if item.image %}
-                      <img src="{{ item.image }}" alt="" loading="lazy" />
-                    {% else %}
-                      <span class="admin-dish-placeholder" aria-hidden="true">G</span>
-                    {% endif %}
-                    <span class="admin-dish-copy">
-                      <strong>{{ item.name }}</strong>
-                      {% if item.desc %}<span>{{ item.desc }}</span>{% endif %}
-                    </span>
-                  </div>
-                </td>
-                <td>
-                  <span class="admin-ingredients">
-                    {% if item.ingredients %}
-                      {% for ingredient in item.ingredients %}
-                        {{ ingredient.name }}{% if not loop.last %}<span aria-hidden="true"> · </span>{% endif %}
-                      {% endfor %}
-                    {% else %}
-                      <span class="muted-value">Not specified</span>
-                    {% endif %}
-                  </span>
-                </td>
-                <td><span class="admin-price">${{ item.price }}</span></td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+    <div class="admin-table-wrap">
+      <table class="admin-menu-table">
+        <thead>
+          <tr>
+            <th scope="col">Dish</th>
+            <th scope="col">Ingredients</th>
+            <th scope="col">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in menus %}
+          <tr>
+            <td>
+              <div class="admin-dish">
+                {% if item.image %}
+                <img src="{{ item.image }}" alt="" loading="lazy" />
+                {% else %}
+                <span class="admin-dish-placeholder" aria-hidden="true">G</span>
+                {% endif %}
+                <span class="admin-dish-copy">
+                  <strong>{{ item.name }}</strong>
+                  {% if item.desc %}<span>{{ item.desc }}</span>{% endif %}
+                </span>
+              </div>
+            </td>
+            <td>
+              <span class="admin-ingredients">
+                {% if item.ingredients %} {% for ingredient in item.ingredients
+                %} {{ ingredient.name }}{% if not loop.last %}<span
+                  aria-hidden="true"
+                >
+                  · </span
+                >{% endif %} {% endfor %} {% else %}
+                <span class="muted-value">Not specified</span>
+                {% endif %}
+              </span>
+            </td>
+            <td><span class="admin-price">${{ item.price }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
     {% else %}
-      <div class="admin-empty">
-        <span class="empty-icon" aria-hidden="true">G</span>
-        <div>
-          <h3>Your menu is ready for its first dish.</h3>
-          <p>Add a dish here and it will appear on the public menu.</p>
-        </div>
-        <button class="button button-secondary" type="button" data-open-menu>Add the first dish</button>
+    <div class="admin-empty">
+      <span class="empty-icon" aria-hidden="true">G</span>
+      <div>
+        <h3>Your menu is ready for its first dish.</h3>
+        <p>Add a dish here and it will appear on the public menu.</p>
       </div>
+      <button class="button button-secondary" type="button" data-open-menu>
+        Add the first dish
+      </button>
+    </div>
     {% endif %}
   </section>
 </main>
 
-<dialog class="menu-dialog" aria-labelledby="dialog-title" data-open="{{ 'true' if errors else 'false' }}">
+<dialog
+  class="menu-dialog"
+  aria-labelledby="dialog-title"
+  data-open="{{ 'true' if errors else 'false' }}"
+>
   <div class="dialog-panel">
     <div class="dialog-heading">
       <div>
         <p class="eyebrow section-eyebrow">A new favorite</p>
         <h2 id="dialog-title">Add to the menu</h2>
-        <p class="dialog-intro">Tell us a little about what’s coming out of the kitchen.</p>
+        <p class="dialog-intro">
+          Tell us a little about what’s coming out of the kitchen.
+        </p>
       </div>
-      <button class="dialog-close" type="button" aria-label="Close dialog" data-close-menu>&times;</button>
+      <button
+        class="dialog-close"
+        type="button"
+        aria-label="Close dialog"
+        data-close-menu
+      >
+        &times;
+      </button>
     </div>
 
     {% if errors %}
-      <div class="form-errors" role="alert">
-        <p>Please check the details below:</p>
-        <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
-      </div>
+    <div class="form-errors" role="alert">
+      <p>Please check the details below:</p>
+      <ul>
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    </div>
     {% endif %}
 
-    <form class="menu-form" method="post" action="{{ url_for('bp.admin_menus') }}">
+    <form
+      class="menu-form"
+      method="post"
+      action="{{ url_for('bp.admin_menus') }}"
+    >
       <label class="form-field">
         <span>Dish name <span class="required-mark">*</span></span>
-        <input name="name" type="text" value="{{ form_data.name }}" maxlength="150" placeholder="e.g. Roasted garden carrots" required autofocus />
+        <input
+          name="name"
+          type="text"
+          value="{{ form_data.name }}"
+          maxlength="150"
+          placeholder="e.g. Roasted garden carrots"
+          required
+          autofocus
+        />
       </label>
       <div class="form-row">
         <label class="form-field">
           <span>Price <span class="required-mark">*</span></span>
           <span class="input-with-prefix">
             <span aria-hidden="true">$</span>
-            <input name="price" type="number" value="{{ form_data.price }}" min="1" step="1" placeholder="18" required />
+            <input
+              name="price"
+              type="number"
+              value="{{ form_data.price }}"
+              min="1"
+              step="1"
+              placeholder="18"
+              required
+            />
           </span>
           <small>Whole dollars</small>
         </label>
         <label class="form-field">
           <span>Image URL <span class="optional-mark">Optional</span></span>
-          <input name="image" type="url" value="{{ form_data.image }}" placeholder="https://…" />
+          <!-- <input name="image" type="url" value="{{ form_data.image }}" placeholder="https://…" /> -->
+          <input type="file" name="image" />
         </label>
       </div>
       <label class="form-field">
         <span>Description <span class="optional-mark">Optional</span></span>
-        <textarea name="description" rows="3" maxlength="2000" placeholder="A few words about the flavors, the story, or what makes it special…">{{ form_data.description }}</textarea>
+        <textarea
+          name="description"
+          rows="3"
+          maxlength="2000"
+          placeholder="A few words about the flavors, the story, or what makes it special…"
+        >
+{{ form_data.description }}</textarea
+        >
       </label>
       <label class="form-field">
         <span>Ingredients <span class="optional-mark">Optional</span></span>
-        <input name="ingredients" type="text" value="{{ form_data.ingredients }}" placeholder="Carrots, whipped feta, fresh dill" />
+        <input
+          name="ingredients"
+          type="text"
+          value="{{ form_data.ingredients }}"
+          placeholder="Carrots, whipped feta, fresh dill"
+        />
         <small>Separate ingredients with commas.</small>
       </label>
       <div class="dialog-actions">
-        <button class="button button-quiet" type="button" data-close-menu>Cancel</button>
-        <button class="button button-primary" type="submit">Add dish <span aria-hidden="true">→</span></button>
+        <button class="button button-quiet" type="button" data-close-menu>
+          Cancel
+        </button>
+        <button class="button button-primary" type="submit">
+          Add dish <span aria-hidden="true">→</span>
+        </button>
       </div>
     </form>
   </div>
